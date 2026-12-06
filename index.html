@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yashil viktorina 500</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively classroom game show, warm and encouraging, easy questions
+   IDEA: the UN's 17 coloured SDG tiles become a 100–500 point game board
+   PICTURE: the board itself — six columns in SDG colours, points as big numbers
+   COLOUR and TYPE: deep forest ground, SDG tile colours, sun-yellow accent; Oswald + Inter
+   LAYOUT: modest title + team scores on top, board fills the screen, question opens as a big card */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6f1,#0c1a14);--panel:light-dark(#ffffff,#14261d);--ink:light-dark(#10231a,#eaf3ec);
+--muted:light-dark(#4b6356,#9fb8aa);--line:light-dark(#d5e0d8,#264034);--sun:#fcc30b;--ok:#3fa34d;--bad:#e5243b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{padding:18px max(4vw,14px) 6px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(26px,4vw,42px)/1.05 Oswald,sans-serif;margin:0;text-wrap:balance}
+h1 span{color:var(--ok)}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+.lvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lvl span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.lvl span:nth-child(1){border-color:#4c9f38}.lvl span:nth-child(3){border-color:#fcc30b}.lvl span:nth-child(5){border-color:#e5243b}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.main{background:var(--ok);border-color:var(--ok);color:#fff}
+.teams{display:flex;flex-wrap:wrap;gap:10px;padding:10px max(4vw,14px)}
+.team{flex:1 1 160px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.team .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.team input{flex:1;border:0;background:none;font:600 16px Inter,sans-serif;color:var(--ink);padding:4px 0;min-width:0}
+.team b{font:700 28px Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.team.lead{border-color:var(--sun)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px max(4vw,14px) 28px}
+.cat{border-radius:12px;padding:12px 8px;color:#fff;font:700 clamp(14px,1.6vw,20px)/1.1 Oswald,sans-serif;text-align:center;display:grid;place-items:center;min-height:72px;text-wrap:balance}
+.cat small{display:block;font:600 11px Inter,sans-serif;opacity:.85;margin-top:4px}
+.cell{border:0;border-radius:12px;min-height:clamp(64px,10vh,110px);color:#fff;font:700 clamp(26px,3.6vw,46px) Oswald,sans-serif;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:transform .15s}
+.cell:hover:not(:disabled){transform:translateY(-3px)}
+.cell:disabled{background:var(--panel)!important;color:var(--line);box-shadow:none;border:2px dashed var(--line);cursor:default;font-size:20px}
+.col,.cells{display:flex;flex-direction:column;gap:8px}
+.cat{flex:none}
+@media(max-width:760px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{min-height:60px}}
+@media(max-width:600px){.board{grid-template-columns:1fr}.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cell{min-height:56px;font-size:22px}}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.72);display:none;place-items:center;padding:14px;z-index:5}
+.ov.on{display:grid}
+.card{width:min(860px,100%);max-height:96vh;overflow:auto;background:var(--panel);border-radius:20px;border-top:12px solid var(--c,#4c9f38);padding:clamp(18px,3vw,34px);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;color:var(--muted)}
+.pts{font:700 30px Oswald,sans-serif;color:var(--c)}
+.timer{font:700 22px Oswald,sans-serif;min-width:64px;text-align:center;padding:4px 10px;border-radius:10px;background:var(--bg)}
+.timer.low{color:var(--bad)}
+.q{font:600 clamp(20px,2.8vw,30px)/1.3 Inter,sans-serif;margin:16px 0 20px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{min-height:56px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;font-size:18px;display:flex;gap:12px;align-items:center}
+.opt i{font:700 18px Oswald,sans-serif;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel));opacity:.8}
+.fact{display:none;margin-top:18px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--sun) 20%,var(--panel));font-size:16px}
+.fact.on{display:block}
+.award{display:none;margin-top:16px}
+.award.on{display:block}
+.award p{margin:0 0 8px;font-weight:600;color:var(--muted)}
+.award .row{display:flex;flex-wrap:wrap;gap:8px}
+.award .btn{flex:1 1 140px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.win h2{font:700 clamp(32px,5vw,52px)/1.05 Oswald,sans-serif;margin:6px 0 12px;text-align:center}
+.win ol{font-size:20px;padding-left:28px}
+.win li{padding:4px 0}
+.note{color:var(--muted);font-size:13px;padding:0 max(4vw,14px) 20px}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.ov.on .card{animation:pop .22s ease-out}
+@media(prefers-reduced-motion:reduce){.ov.on .card{animation:none}.cell{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Yashil viktorina <span>500</span></h1>
+    <p class="sub">Atrof-muhit va tabiiy resurslar iqtisodiyoti · “Barqaror rivojlanish yo’lida xalqaro tajriba va hamkorlik” taqdimoti asosida · 6 mavzu × 5 savol</p>
+    <div class="lvl"><span>100 · Juda oson</span><span>200 · Oson</span><span>300 · O’rtacha</span><span>400 · Qiyinroq</span><span>500 · Qiyin</span></div>
+  </div>
+  <div class="tools">
+    <button class="btn" id="addT">+ Jamoa</button>
+    <button class="btn" id="delT">− Jamoa</button>
+    <button class="btn" id="reset">Yangi o’yin</button>
+  </div>
+</header>
+<div class="teams" id="teams"></div>
+<main class="board" id="board" aria-label="O‘yin taxtasi"></main>
+<p class="note">Qanday o’ynaladi: jamoa mavzu va ballni tanlaydi → savol ochiladi (30 soniya) → variantni bosing → to’g’ri javob va qiziqarli fakt chiqadi → ballni jamoaga bering. Klaviatura: 1–4 variant, Esc yopish.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+{
+const CATS=[
+ {n:"Yillar",s:"Qachon bo’lgan?",c:"#e5243b",q:[
+  ["Parij iqlim kelishuvi qaysi yili qabul qilingan?",["2015","1945","1972","2030"],"2015-yil ikki karra tarixiy: sentabrda 17 ta BRM, dekabrda Parij kelishuvi (COP21) qabul qilindi."],
+  ["BMTning inson muhiti bo’yicha birinchi konferensiyasi Stokgolmda qaysi yili bo’lgan?",["1972","1992","2000","2015"],"Aynan shu konferensiyada BMT Atrof-muhit dasturi — UNEP tashkil etildi. Barqaror rivojlanish yo’li shu yerdan boshlangan."],
+  ["Rio-de-Janeyrodagi “Yer sammiti” qaysi yili o’tgan?",["1992","1987","1997","2002"],"Sammitda “21-asr kun tartibi”, Iqlim va Biologik xilma-xillik konvensiyalari qabul qilindi. 20 yildan so’ng “Rio+20” (2012) bo’ldi."],
+  ["1997-yilda qabul qilingan Kioto protokoli qaysi yili kuchga kirgan?",["2005","1997","2008","2012"],"Qabul qilingandan keyin 8 yil kutildi! Parij kelishuvi esa bir yildayoq — 2016-yilda kuchga kirdi."],
+  ["Yevropa Ittifoqining chegaraviy uglerod tuzatmasi (CBAM) qaysi yildan to’liq ishga tushadi?",["2026","2023","2025","2030"],"2023-yildan sinov bosqichi boshlangan. CBAM YeIga import qilinadigan mahsulotdagi uglerodga narx qo’yadi — bu O’zbekiston eksportchilariga ham ta’sir qiladi."]]},
+ {n:"Raqamlar",s:"Nechta? Qancha?",c:"#dda63a",q:[
+  ["BMT nechta Barqaror rivojlanish maqsadini (BRM) qabul qilgan?",["17","5","50","100"],"17 maqsad 2030-yilgacha bajarilishi kerak. Mavzumizga eng yaqinlari — 6, 7, 12, 13, 14, 15 va 17-maqsadlar."],
+  ["Parij kelishuvining “intilish maqsadi” — global isishni necha gradusda to’xtatish?",["1,5°C","3°C","5°C","10°C"],"Asosiy chegara — 2°C dan “ancha past”, orzu esa 1,5°C. Hisob 1850–1900-yillar o’rtacha haroratidan olinadi."],
+  ["2015-yil 25-sentabrda BRMni nechta davlat qabul qilgan?",["193","150","180","200"],"BMTning barcha 193 a’zosi! BRM faqat rivojlanayotgan emas, barcha davlatlar uchun universal."],
+  ["2000-yilda qabul qilingan Ming yillik rivojlanish maqsadlari nechta edi?",["8","6","10","12"],"8 ta maqsad 2015-yilgacha bajarilishi kerak edi. Ularning o’rnini 17 ta BRM egalladi."],
+  ["BRM tizimida jami nechta ko’rsatkich (indikator) bor?",["231","169","193","247"],"Tartib shunday: 17 maqsad → 169 vazifa → 231 ta ko’rsatkich. 169 — bu vazifalar soni, adashmang!"]]},
+ {n:"Shaxslar va tashkilotlar",s:"Kim? Qaysi?",c:"#4c9f38",q:[
+  ["“Barqaror rivojlanish” ta’rifini bergan BMT komissiyasi kimning nomi bilan ataladi?",["Brundtland","Darvin","Nyuton","Kolumb"],"Gro Harlem Brundtland — Norvegiyaning birinchi ayol bosh vaziri. Uning komissiyasi 1987-yilda “Bizning umumiy kelajagimiz” ma’ruzasini e’lon qildi."],
+  ["UNEP qaysi tashkilotning qisqartmasi?",["BMT Atrof-muhit dasturi","Jahon banki","Xalqaro valyuta fondi","Yevropa Ittifoqi"],"UNEP 1972-yilda tuzilgan, qarorgohi Keniya poytaxti Nayrobida. U global ekologik kun tartibini belgilaydi."],
+  ["Qaysi tashkilot 2007-yilda Nobel tinchlik mukofotini olgan?",["IPCC","UNEP","GEF","Jahon banki"],"IPCC — iqlim o’zgarishi bo’yicha hukumatlararo ekspertlar guruhi, 1988-yilda Jenevada tuzilgan. Ilmiy baholash ma’ruzalari bilan mashhur."],
+  ["Ifloslanishning tashqi xarajatini (MEC) narxga kirituvchi soliq qaysi iqtisodchi nomi bilan ataladi?",["Pigu","Keyns","Smit","Rikardo"],"Artur Pigu — ingliz iqtisodchisi. Pigu solig’i bozorni ortiqcha ishlab chiqarishdan (Qm) samarali hajmga (Q*) qaytaradi."],
+  ["Yashil iqlim fondi (GCF) qachon va qayerda tuzilgan?",["2010 · Songdo","1991 · Vashington","1972 · Nayrobi","1988 · Jeneva"],"Qolgan variantlar ham bejiz emas: 1991 Vashington — GEF, 1972 Nayrobi — UNEP, 1988 Jeneva — IPCC."]]},
+ {n:"Dunyo tajribasi",s:"Qaysi davlat?",c:"#26bde2",q:[
+  ["Nemischa “Energiewende” (energetik burilish) qaysi davlat dasturi?",["Germaniya","Braziliya","Yaponiya","Misr"],"2023-yilda Germaniya elektrining yarmidan ko’pi qayta tiklanuvchi manbalardan olindi, aprelda esa oxirgi AESlar yopildi."],
+  ["Dunyodagi birinchi dengiz shamol elektr stansiyasi (Vindeby, 1991) qaysi davlatda qurilgan?",["Daniya","Hindiston","Avstraliya","Kanada"],"Bugun Daniya elektr energiyasining yarmidan ko’pini shamoldan oladi."],
+  ["2024-yilda Norvegiyada sotilgan yangi yengil avtomobillarning necha foizi elektromobil bo’lgan?",["89%","25%","50%","70%"],"Sababi — soliq imtiyozlari va boshqa rag’batlar. Har 10 ta yangi mashinadan deyarli 9 tasi elektr!"],
+  ["Qaysi davlat “uglerod-manfiy” — chiqarganidan ko’proq CO₂ yutadi?",["Butan","Kosta-Rika","Norvegiya","Daniya"],"Butan 2008-yilgi Konstitutsiyasida hududning kamida 60% i o’rmon bo’lishini talab qiladi."],
+  ["Kosta-Rikada ekotizim xizmatlari uchun to’lov (1997) tufayli o’rmonlar qanday tiklandi?",["~21% → 50% dan ortiq","~40% → 60%","~10% → 30%","~50% → 90%"],"Tabiatni asragan yer egalariga pul to’lanadi. Bugun Kosta-Rika elektrining 98% dan ortig’i ham qayta tiklanuvchi manbalardan."]]},
+ {n:"O’zbekiston",s:"Bizning yurt",c:"#fd6925",q:[
+  ["Qurigan qaysi dengiz tubida saksovul o’rmonzorlari barpo etilmoqda?",["Orol","Qora dengiz","Kaspiy","O’rta yer"],"1960-yilda Orol qirg’og’i ~68 ming km² maydonni egallagan. Bugun qurigan tubda 1,7 mln gektardan ortiq himoya o’rmonzorlari bor."],
+  ["“Yashil makon” loyihasi doirasida har yili nechta ko’chat ekiladi?",["200 mln","2 mln","20 ming","2 mlrd"],"Umummilliy loyiha 2021-yildan boshlangan. 200 million — har bir o’zbekistonlikka taxminan 5–6 ta ko’chat!"],
+  ["O’zbekiston Parij iqlim kelishuvini qaysi yili ratifikatsiya qilgan?",["2018","2015","2021","2010"],"2018-yil 2-oktabr qonuni bilan. Bir yil o’tib “2019–2030-yillarda “yashil” iqtisodiyotga o’tish strategiyasi” (PQ-4477) tasdiqlandi."],
+  ["Masdar (BAA) bilan qurilgan “Nur Navoiy” quyosh stansiyasining quvvati qancha?",["100 MVt","10 MVt","50 MVt","500 MVt"],"2021-yilda ishga tushgan bu stansiya O’zbekistondagi birinchi yirik quyosh elektr stansiyasidir."],
+  ["Yangilangan NDC: 2030-yilgacha YaIM birligiga issiqxona gazlarini 2010-yilga nisbatan necha % kamaytirish?",["35%","40%","55%","10%"],"Tuzoqqa tushmang: 40% — bu “O’zbekiston — 2030” dagi qayta tiklanuvchi energiya ulushi, 55% esa YeIning “Fit for 55” maqsadi."]]},
+ {n:"Iqlim va pul",s:"Sammitlar va mexanizmlar",c:"#19486a",q:[
+  ["2024-yildagi COP29 iqlim sammiti qaysi shaharda o’tgan?",["Boku","Toshkent","London","Pekin"],"COP29 da rivojlanayotgan davlatlar uchun 2035-yilgacha yiliga kamida 300 mlrd dollar iqlim moliyasi kelishildi."],
+  ["Kuzatuvlar tarixidagi eng issiq yil qaysi?",["2024","1990","2000","2010"],"WMO ma’lumotiga ko’ra 2024-yilda isish taxminan +1,55°C ga yetdi — Parijdagi 1,5°C chegaradan ham oshdi."],
+  ["Qaysi davlat 1991-yildan beri uglerod solig’ini qo’llaydi (tonna CO₂ uchun €110 dan ortiq)?",["Shvetsiya","AQSh","Hindiston","Braziliya"],"1990-yildan beri Shvetsiyada emissiya uchdan biridan ko’proq kamaydi, iqtisodiyot esa o’sdi!"],
+  ["“Ifloslantiruvchi to’laydi” tamoyilini 1972-yilda qaysi tashkilot ilgari surgan?",["OECD","UNEP","IPCC","GCF"],"Mantiq oddiy: kim tabiatga zarar yetkazsa, xarajatni o’sha to’laydi. Shu g’oyadan uglerod soliqlari va ETS kelib chiqdi."],
+  ["Kioto protokoli bo’yicha 2008–2012-yillarda emissiyani 1990-yilga nisbatan o’rtacha necha % kamaytirish kerak edi?",["5,2%","55%","2%","15%"],"Bu majburiyat faqat rivojlangan davlatlarga tegishli edi. Parij kelishuvida esa barcha davlatlar milliy hissa (NDC) beradi."]]}
+];
+const VAL=[100,200,300,400,500];
+const LV=["Juda oson","Oson","O’rtacha","Qiyinroq","Qiyin"];
+const TC=["#e5243b","#26bde2","#fcc30b","#4c9f38"];
+const KEY="yashil-viktorina-500";
+let st;
+const fresh=()=>({teams:[{n:"1-jamoa",s:0},{n:"2-jamoa",s:0}],used:[]});
+try{st=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){st=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+
+function drawTeams(){
+  const mx=Math.max(...st.teams.map(t=>t.s));
+  $("teams").innerHTML=st.teams.map((t,i)=>`<div class="team ${t.s===mx&&mx>0?"lead":""}"><span class="dot" style="background:${TC[i]}"></span><input aria-label="Jamoa nomi" data-i="${i}" value="${esc(t.n)}"><b>${t.s}</b></div>`).join("");
+}
+function drawBoard(){
+  $("board").innerHTML=CATS.map((c,ci)=>`<div class="col"><div class="cat" style="background:${c.c}">${esc(c.n)}<small>${esc(c.s)}</small></div><div class="cells">${
+    VAL.map((v,vi)=>{const u=st.used.includes(ci+"-"+vi);return `<button class="cell" style="background:${c.c}" data-k="${ci}-${vi}" ${u?"disabled aria-label='Ochilgan'":""}>${u?"✓":v}</button>`}).join("")}</div></div>`).join("");
+}
+$("teams").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){st.teams[i].n=e.target.value;save()}});
+$("addT").onclick=()=>{if(st.teams.length<4){st.teams.push({n:(st.teams.length+1)+"-jamoa",s:0});save();drawTeams()}};
+$("delT").onclick=()=>{if(st.teams.length>1){st.teams.pop();save();drawTeams()}};
+
+let cur=null,tm=null,left=30;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function open(k){
+  const [ci,vi]=k.split("-").map(Number),c=CATS[ci],q=c.q[vi];
+  cur={k,ci,vi,pts:VAL[vi],ans:q[1][0],opts:shuffle(q[1]),done:false};
+  const card=$("card");card.style.setProperty("--c",c.c);
+  card.innerHTML=`<div class="meta"><span>${esc(c.n)} · ${LV[vi]}</span><span class="timer" id="tm">30</span><span class="pts">${cur.pts}</span></div>
+  <p class="q" id="qText">${esc(q[0])}</p>
+  <div class="opts">${cur.opts.map((o,i)=>`<button class="opt" data-o="${i}"><i>${"ABCD"[i]}</i>${esc(o)}</button>`).join("")}</div>
+  <div class="fact" id="fact"><b>Bilasizmi?</b> ${esc(q[2])}</div>
+  <div class="award" id="award"><p>Ballni kimga beramiz?</p><div class="row">${st.teams.map((t,i)=>`<button class="btn" data-t="${i}" style="border-color:${TC[i]}">+${cur.pts} · ${esc(t.n)}</button>`).join("")}<button class="btn" data-t="-1">Hech kimga</button></div></div>
+  <div class="foot"><button class="btn" id="show">Javobni ko’rsatish</button><button class="btn" id="close">Yopish</button></div>`;
+  $("ov").classList.add("on");
+  card.querySelector(".opt").focus();
+  left=30;clearInterval(tm);tm=setInterval(()=>{left--;const e=$("tm");if(!e)return;e.textContent=left;e.classList.toggle("low",left<=10);if(left<=0){clearInterval(tm);e.textContent="⏰";reveal(-1)}},1000);
+}
+function reveal(pick){
+  if(!cur||cur.done)return;cur.done=true;clearInterval(tm);
+  document.querySelectorAll(".opt").forEach((b,i)=>{const o=cur.opts[i];if(o===cur.ans)b.classList.add("ok");else if(i===pick)b.classList.add("no");b.disabled=true});
+  $("fact").classList.add("on");$("award").classList.add("on");$("show").style.display="none";
+  const first=$("award").querySelector(".btn");if(first)first.focus();
+}
+function close(){
+  clearInterval(tm);$("ov").classList.remove("on");
+  if(cur&&cur.done&&!st.used.includes(cur.k)){st.used.push(cur.k);save()}
+  cur=null;drawBoard();drawTeams();
+  if(st.used.length===30)winner();
+}
+function winner(){
+  const r=st.teams.map(t=>t).sort((a,b)=>b.s-a.s);
+  const card=$("card");card.style.setProperty("--c","#fcc30b");
+  card.innerHTML=`<div class="win"><h2>G’olib: ${esc(r[0].n)}!</h2><ol>${r.map(t=>`<li><b>${esc(t.n)}</b> — ${t.s} ball</li>`).join("")}</ol>
+  <div class="foot"><button class="btn main" id="again">Yangi o’yin</button><button class="btn" id="close">Yopish</button></div></div>`;
+  $("ov").classList.add("on");
+}
+function reset(){st=fresh();st.teams.forEach((t,i)=>t.n=(i+1)+"-jamoa");save();drawTeams();drawBoard()}
+$("board").addEventListener("click",e=>{const b=e.target.closest(".cell");if(b&&!b.disabled)open(b.dataset.k)});
+$("card").addEventListener("click",e=>{
+  const o=e.target.closest(".opt");if(o){reveal(+o.dataset.o);return}
+  const t=e.target.closest("[data-t]");if(t&&cur){const i=+t.dataset.t;if(i>=0)st.teams[i].s+=cur.pts;save();close();return}
+  if(e.target.id==="show")reveal(-1);
+  if(e.target.id==="close")close();
+  if(e.target.id==="again"){$("ov").classList.remove("on");reset()}
+});
+$("reset").onclick=()=>{
+  const card=$("card");card.style.setProperty("--c","#e5243b");
+  card.innerHTML=`<p class="q">Ballar va ochilgan savollar tozalansinmi?</p><div class="foot"><button class="btn main" id="again">Ha, yangi o’yin</button><button class="btn" id="close">Bekor qilish</button></div>`;
+  cur=null;$("ov").classList.add("on");
+};
+document.addEventListener("keydown",e=>{
+  if(!$("ov").classList.contains("on"))return;
+  if(e.key==="Escape")close();
+  if(cur&&!cur.done&&"1234".includes(e.key)&&e.key.length===1)reveal(+e.key-1);
+});
+drawTeams();drawBoard();
+}
+</script>
+</body>
+</html>
